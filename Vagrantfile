@@ -26,19 +26,19 @@ boxes = [
   {
     name: "kube-control-plane",
     ip: "192.168.56.10",
-    mem: 4096,
-    cpu: 2
+    mem: 8192,
+    cpu: 4
   },
   {
     name: "kube-node1",
     ip: "192.168.56.11",
-    mem: 4096,
+    mem: 8192,
     cpu: 2
   },
   {
     name: "kube-node2",
     ip: "192.168.56.12",
-    mem: 4096,
+    mem: 8192,
     cpu: 2
   }
 ]
