@@ -26,19 +26,19 @@ boxes = [
   {
     name: "kube-control-plane",
     ip: "192.168.56.10",
-    mem: 8192,
-    cpu: 4
+    mem: 4096,
+    cpu: 2
   },
   {
     name: "kube-node1",
     ip: "192.168.56.11",
-    mem: 8192,
+    mem: 4096,
     cpu: 2
   },
   {
     name: "kube-node2",
     ip: "192.168.56.12",
-    mem: 8192,
+    mem: 4096,
     cpu: 2
   }
 ]
@@ -356,7 +356,7 @@ usermod -aG docker vagrant
 # 5.2 Installation des outils de développement
 # ----------------------------------------------------------
 echo "Installing development tools..."
-apt-get install -y git openjdk-21-jdk maven mariadb-client jq wget curl unzip
+apt-get install -y git openjdk-21-jdk maven mariadb-client jq wget curl unzip nfs-common
 
 # ----------------------------------------------------------
 # 5.3 Installation de Helm
@@ -413,6 +413,11 @@ rm -rf \
 # 5.6 Configuration finale
 # ----------------------------------------------------------
 chown vagrant:vagrant /home/vagrant/.bashrc
+
+# ----------------------------------------------------------
+# 5.7 Installation NFS
+# ----------------------------------------------------------
+sudo apt install -y nfs-kernel-server
 
 # ----------------------------------------------------------
 # 5.7 Vérification des outils
