@@ -21,7 +21,7 @@ Vagrant.require_version ">= 2.0.0"
 # 1. Configuration générale
 # ============================================================
 KUBERNETES_VERSION = "v1.37"
-BOX_NAME = "ubuntu64/noble64"
+BOX_NAME = "dasomel/ubuntu-26.04-ext4"
 boxes = [
   {
     name: "kube-control-plane",
@@ -97,13 +97,60 @@ Vagrant.configure("2") do |config|
         },
         inline: <<-'SHELL'
 
-#!/usr/bin/env bash
-set -euo pipefail
-export DEBIAN_FRONTEND=noninteractive
+      #!/usr/bin/env bash
+      set -euo pipefail
+      export DEBIAN_FRONTEND=noninteractive
 
-echo "=========================================="
-echo "Starting Kubernetes node provisioning"
-echo "=========================================="
+      echo "=========================================="
+      echo "Starting Kubernetes node provisioning"
+      echo "=========================================="
+
+
+      # ------------------------------------------------------
+      # 4.0 APT AUTOMATIC PROCESS MANAGEMENT
+      # ------------------------------------------------------
+
+      echo "=========================================="
+      echo "Checking automatic APT processes"
+      echo "=========================================="
+
+      systemctl stop apt-daily.timer || true
+      systemctl stop apt-daily-upgrade.timer || true
+      systemctl stop apt-daily.service || true
+      systemctl stop apt-daily-upgrade.service || true
+
+      # Try graceful termination
+      pkill -TERM -f '[a]pt.systemd.daily' || true
+      pkill -TERM -f '[u]nattended-upgrade' || true
+
+      sleep 3
+
+      # Force termination if still running
+      pkill -KILL -f '[a]pt.systemd.daily' || true
+      pkill -KILL -f '[u]nattended-upgrade' || true
+
+      # ------------------------------------------------------
+      # APT SAFE FUNCTION
+      # ------------------------------------------------------
+
+      apt_safe() {
+        echo "APT command: $*"
+
+        for attempt in $(seq 1 5); do
+          if apt-get \
+              -o DPkg::Lock::Timeout=300 \
+              -o Acquire::Retries=3 \
+              "$@"; then
+            return 0
+          fi
+
+          echo "APT failed - retry $attempt/5"
+          sleep 10
+        done
+
+        echo "APT failed after 5 attempts"
+        return 1
+      }
 
 # ----------------------------------------------------------
 # 4.1 Mise à jour du système
