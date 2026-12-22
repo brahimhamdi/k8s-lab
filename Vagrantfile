@@ -2,8 +2,8 @@
 # Kubernetes Cluster - Vagrant + VirtualBox
 # ============================================================
 #
-# OS          : Ubuntu 24.04 LTS (Noble)
-# Kubernetes  : v1.36
+# OS          : Ubuntu 26.04 LTS (Noble)
+# Kubernetes  : v1.37
 # Runtime     : containerd
 # CRI CLI     : crictl
 #
